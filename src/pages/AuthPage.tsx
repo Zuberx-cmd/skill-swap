@@ -64,29 +64,35 @@ export function AuthPage({
           <span>Swapmeet</span>
         </div>
 
-        <h1>Skill swapping with real negotiation &amp; Mock UPI.</h1>
+        <h1>Trade what you know for what you want to learn.</h1>
         <p className="auth-hero-lead">
-          Pitch a 1:1 skill barter or agree on a ₹ rate inside the slide-over deal chatbox, finalize terms, and check out via Razorpay-style Mock UPI.
+          Make an offer, haggle in the chat, and settle by barter or in rupees once you both agree.
         </p>
+
+        <ul className="auth-points">
+          <li><b>Negotiate first.</b> Offer, counter and ask questions before anything is final.</li>
+          <li><b>Barter, ₹ or both.</b> Decide the format together, even after the first message.</li>
+          <li><b>Sandbox checkout.</b> Payments are simulated, so no real money moves.</li>
+        </ul>
 
         <div className="auth-preview-widget">
           <div className="auth-preview-top">
-            <span className="live-match-label">LIVE BARTER MATCH</span>
-            <span className="auth-preview-price">₹1,800 or Trade</span>
+            <span className="live-match-label">Example swap</span>
+            <span className="auth-preview-price">Agreed in 3 messages</span>
           </div>
           <strong>Your Figma ⇄ Maya’s Photography</strong>
-          <span>Finalize in chat · Pay via Mock UPI / Card / Wallet / Netbanking</span>
+          <span>Two sessions each, weekends</span>
         </div>
       </section>
 
       <section className="auth-glass-card">
         <div className="auth-panel-top">
           <div>
-            <h2>{registerMode ? 'Create your account' : 'Sign in to Swapmeet'}</h2>
+            <h2>{registerMode ? 'Create your account' : 'Sign in'}</h2>
             <p>
               {registerMode
-                ? 'Set up your profile to list skills & negotiate swaps.'
-                : 'Email/password or instant 1-click demo'}
+                ? 'Takes a minute. List what you teach and what you want to learn.'
+                : 'Welcome back. Pick up your chats where you left them.'}
             </p>
           </div>
           <span className={`api-pill ${apiOnline === true ? 'online' : apiOnline === false ? 'offline' : 'checking'}`}>
@@ -240,12 +246,12 @@ export function AuthPage({
         </form>
 
         <div className="or-divider">
-          <span>or instant preview</span>
+          <span>or just look around</span>
         </div>
 
-        <button type="button" className="btn btn-dark btn-full" onClick={onDemo}>
+        <button type="button" className="btn btn-glass btn-full" onClick={onDemo}>
           <ZapIcon size={15} />
-          <span>1-Click Demo Sign-In (Alex Morgan)</span>
+          <span>Continue as demo user (Alex Morgan)</span>
         </button>
       </section>
     </div>

@@ -906,8 +906,33 @@ export function App() {
     )
   }
 
+  if (view === 'login') {
+    return (
+      <div className="auth-page">
+        <button type="button" className="auth-back" onClick={() => setView('landing')}>
+          ← Back to home
+        </button>
+          <AuthPage
+            registerMode={registerMode}
+            setRegisterMode={(next) => {
+              setRegisterMode(next)
+              setAuthError('')
+              setAuthNetworkError(false)
+            }}
+            apiOnline={apiOnline}
+            error={authError}
+            networkError={authNetworkError}
+            loading={authLoading}
+            onSubmit={handleAuth}
+            onLocalSignIn={handleLocalSignIn}
+            onDemo={startDemo}
+          />
+      </div>
+    )
+  }
+
   return (
-    <div className={view === 'login' ? 'app-shell app-shell-bare' : 'app-shell'}>
+    <div className="app-shell">
       <Header
         view={view}
         onNavigate={(next) => {
@@ -1036,23 +1061,6 @@ export function App() {
           />
         )}
 
-        {view === 'login' && (
-          <AuthPage
-            registerMode={registerMode}
-            setRegisterMode={(next) => {
-              setRegisterMode(next)
-              setAuthError('')
-              setAuthNetworkError(false)
-            }}
-            apiOnline={apiOnline}
-            error={authError}
-            networkError={authNetworkError}
-            loading={authLoading}
-            onSubmit={handleAuth}
-            onLocalSignIn={handleLocalSignIn}
-            onDemo={startDemo}
-          />
-        )}
 
         <footer className="site-footer">
           <span>Swapmeet · Skill exchange for ₹ or barter</span>

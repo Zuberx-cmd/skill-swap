@@ -241,3 +241,34 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .btn-blue:hover:not(:disabled), .btn-dark:hover:not(:disabled), .btn-emerald:hover:not(:disabled) { background-image: none; }
 .btn-blue, .btn-dark, .btn-emerald { background-image: none; }
 .btn:disabled { opacity: 0.55; }
+
+/* ---------- auth: full-height split ---------- */
+.auth-page { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); background: var(--bg); position: relative; }
+.auth-back { position: absolute; top: 22px; right: 28px; z-index: 2; border: 0; background: transparent; color: var(--muted); font-weight: 600; }
+.auth-back:hover { color: var(--ink); }
+.auth-page .auth-glass-grid { display: contents; }
+.auth-page .auth-glass-hero {
+  border-radius: 0; box-shadow: none; margin: 0; min-height: 100vh;
+  padding: clamp(32px, 6vw, 80px); display: flex; flex-direction: column; justify-content: center; gap: 22px;
+  background: #111c4a; color: #fff;
+}
+.auth-page .auth-glass-hero h1 { font-size: clamp(32px, 3.6vw, 46px); line-height: 1.08; font-weight: 800; margin: 8px 0 0; max-width: 520px; }
+.auth-page .auth-hero-lead { color: #c3cbea; font-size: 17px; max-width: 460px; margin: 0; }
+.auth-brand-row { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; }
+.auth-brand-row .brand-icon { background: var(--acc); color: #1a1000; box-shadow: none; }
+.auth-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; max-width: 460px; color: #c3cbea; }
+.auth-points li { padding-left: 18px; position: relative; }
+.auth-points li::before { content: ''; position: absolute; left: 0; top: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--acc); }
+.auth-points b { color: #fff; }
+.auth-page .auth-preview-widget { max-width: 460px; background: rgb(255 255 255 / 7%); border: 1px solid rgb(255 255 255 / 14%); border-radius: 16px; color: #fff; }
+.auth-page .auth-preview-widget span { color: #c3cbea; }
+.auth-page .auth-glass-card {
+  align-self: center; justify-self: center; width: min(440px, calc(100% - 48px));
+  margin: 40px 0; border: 0; background: transparent; padding: 0;
+}
+@media (max-width: 860px) {
+  .auth-page { grid-template-columns: 1fr; }
+  .auth-page .auth-glass-hero { min-height: 0; padding: 40px 24px; }
+  .auth-points, .auth-page .auth-preview-widget { display: none; }
+  .auth-back { top: 14px; right: 16px; color: #c3cbea; }
+}
