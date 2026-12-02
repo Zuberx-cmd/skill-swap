@@ -1,36 +1,8 @@
 import type { Theme } from '../hooks'
 import { Avatar } from '../components/Avatar'
+import { SwapScene } from '../components/Scenes'
 import { SkillCover } from '../components/SkillCover'
 import { ThemeToggle } from '../components/ThemeToggle'
-
-function HeroArt() {
-  return (
-    <svg viewBox="0 0 420 330" width="100%" role="img" aria-label="Two people swapping guitar and coding skills">
-      <ellipse cx="215" cy="215" rx="200" ry="105" fill="var(--soft)" />
-      <circle cx="150" cy="58" r="32" fill="#F9A94B" />
-      <path d="M142 82l18-34" stroke="#C4610C" strokeWidth="7" strokeLinecap="round" />
-      <ellipse cx="141" cy="76" rx="12" ry="9" fill="#E8841E" />
-      <circle cx="262" cy="92" r="26" fill="#BCE0F7" />
-      <text x="262" y="99" textAnchor="middle" fontSize="19" fontWeight="700" fill="#1F3D8A" fontFamily="Inter,sans-serif">&lt;/&gt;</text>
-      <path d="M185 52q50-20 74 14" fill="none" stroke="#1F3D8A" strokeWidth="3" strokeLinecap="round" />
-      <path d="M252 62l7 6-10 3" fill="none" stroke="#1F3D8A" strokeWidth="3" strokeLinecap="round" />
-      <ellipse cx="128" cy="168" rx="40" ry="42" fill="#1B1F3B" />
-      <circle cx="130" cy="170" r="30" fill="#F2B98F" />
-      <path d="M100 160q4-30 32-28t28 28q-30-12-60 0z" fill="#1B1F3B" />
-      <path d="M70 320q4-92 60-98t62 98z" fill="#F59E3F" />
-      <ellipse cx="150" cy="282" rx="52" ry="36" fill="#E8841E" transform="rotate(-22 150 282)" />
-      <circle cx="148" cy="282" r="9" fill="#7A3B08" />
-      <rect x="170" y="238" width="96" height="9" rx="4" fill="#7A3B08" transform="rotate(-22 170 238)" />
-      <circle cx="305" cy="170" r="30" fill="#B9784F" />
-      <path d="M275 163q2-28 30-28t30 28q-28-10-60 0z" fill="#1B1F3B" />
-      <circle cx="295" cy="172" r="9" fill="none" stroke="#1B1F3B" strokeWidth="3" />
-      <circle cx="318" cy="172" r="9" fill="none" stroke="#1B1F3B" strokeWidth="3" />
-      <path d="M250 320q4-90 56-96t58 96z" fill="#1F3D8A" />
-      <rect x="268" y="262" width="92" height="56" rx="6" fill="#CFE6FA" stroke="#111C4A" strokeWidth="4" />
-      <text x="314" y="298" textAnchor="middle" fontSize="17" fontWeight="700" fill="#1F3D8A" fontFamily="Inter,sans-serif">&lt;/&gt;</text>
-    </svg>
-  )
-}
 
 const samples = [
   { name: 'Meera S.', city: 'Jaipur', skill: 'Portrait basics', tag: 'Barter only', give: 'Figma', get: 'Photography' },
@@ -92,7 +64,7 @@ export function LandingPage({
           </div>
         </div>
         <div className="land-hero-art">
-          <HeroArt />
+          <SwapScene />
         </div>
       </section>
 

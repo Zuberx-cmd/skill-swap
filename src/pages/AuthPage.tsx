@@ -1,3 +1,4 @@
+import { JoinScene, SwapScene } from '../components/Scenes'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { EyeIcon, EyeOffIcon, SwapIcon, ZapIcon } from '../components/Icons'
@@ -64,25 +65,20 @@ export function AuthPage({
           <span>Swapmeet</span>
         </div>
 
-        <h1>Trade what you know for what you want to learn.</h1>
+        <div className="auth-scene">{registerMode ? <JoinScene /> : <SwapScene />}</div>
+
+        <h1>{registerMode ? 'Join people swapping skills near you.' : 'Pick up where you left off.'}</h1>
         <p className="auth-hero-lead">
-          Make an offer, haggle in the chat, and settle by barter or in rupees once you both agree.
+          {registerMode
+            ? 'List one skill you teach and one you want to learn. Offers, counters and the final deal all happen in chat.'
+            : 'Your offers, counters and open chats are waiting in the deal room.'}
         </p>
 
         <ul className="auth-points">
-          <li><b>Negotiate first.</b> Offer, counter and ask questions before anything is final.</li>
-          <li><b>Barter, ₹ or both.</b> Decide the format together, even after the first message.</li>
-          <li><b>Sandbox checkout.</b> Payments are simulated, so no real money moves.</li>
+          <li><b>Negotiate first.</b> Nothing is final until you both accept.</li>
+          <li><b>Barter, ₹ or both.</b> Decide the format in the chat.</li>
+          <li><b>Sandbox checkout.</b> No real money moves.</li>
         </ul>
-
-        <div className="auth-preview-widget">
-          <div className="auth-preview-top">
-            <span className="live-match-label">Example swap</span>
-            <span className="auth-preview-price">Agreed in 3 messages</span>
-          </div>
-          <strong>Your Figma ⇄ Maya’s Photography</strong>
-          <span>Two sessions each, weekends</span>
-        </div>
       </section>
 
       <section className="auth-glass-card">
@@ -123,6 +119,7 @@ export function AuthPage({
         </div>
 
         <form className="stack-form" onSubmit={handleSubmit}>
+          {registerMode && <div className="form-sec">About you</div>}
           {registerMode && (
             <div className="field-row-2">
               <label className="field">
@@ -152,6 +149,7 @@ export function AuthPage({
             </div>
           )}
 
+          {registerMode && <div className="form-sec">Your account</div>}
           <label className="field">
             <span>Email address</span>
             <input
@@ -190,6 +188,7 @@ export function AuthPage({
             </div>
           </label>
 
+          {registerMode && <div className="form-sec">Your skills <small>You can add more later</small></div>}
           {registerMode && (
             <div className="field-row-2">
               <label className="field">

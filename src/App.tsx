@@ -83,7 +83,9 @@ export function App() {
   const [authError, setAuthError] = useState('')
   const [authNetworkError, setAuthNetworkError] = useState(false)
   const [authLoading, setAuthLoading] = useState(false)
-  const [registerMode, setRegisterMode] = useState(false)
+  const [registerMode, setRegisterMode] = useState(
+    () => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('mode') === 'register',
+  )
 
   const [listingDialogOpen, setListingDialogOpen] = useState(false)
   const [editingListing, setEditingListing] = useState<Listing | null>(null)
