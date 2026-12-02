@@ -1,0 +1,142 @@
+/* Swapmeet design tokens — light & dark, from the design boards */
+:root {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, monospace;
+
+  --bg: #eef7fc;
+  --surf: #ffffff;
+  --soft: #e6f2fa;
+  --ink: #111c4a;
+  --ink-2: #2c3766;
+  --muted: #566086;
+  --faint: #8790b2;
+  --line: #dce6f0;
+  --stroke: #dce6f0;
+  --stroke-strong: #c3d2e3;
+
+  --pri: #1b2a6b;
+  --onp: #ffffff;
+  --acc: #f28c28;
+  --act: #a84f00;
+  --sa: #fde9d2;
+
+  --glass: var(--surf);
+  --glass-strong: var(--surf);
+  --glass-border: var(--line);
+
+  --blue: #1b2a6b;
+  --blue-dark: #111c4a;
+  --blue-soft: rgb(27 42 107 / 8%);
+  --blue-border: rgb(27 42 107 / 24%);
+
+  --emerald: #0f8a5f;
+  --emerald-dark: #0b6b4a;
+  --emerald-soft: rgb(15 138 95 / 11%);
+  --emerald-border: rgb(15 138 95 / 28%);
+
+  --amber: #a84f00;
+  --amber-soft: #fde9d2;
+  --amber-border: rgb(242 140 40 / 40%);
+
+  --danger: #c62828;
+  --danger-soft: rgb(198 40 40 / 9%);
+  --danger-border: rgb(198 40 40 / 26%);
+
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 22px;
+  --shadow: 0 1px 2px rgb(17 28 74 / 6%), 0 8px 24px -12px rgb(17 28 74 / 14%);
+
+  color-scheme: light;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:root[data-theme='dark'] {
+  --bg: #0c1230;
+  --surf: #131b45;
+  --soft: #1c2759;
+  --ink: #f1f4ff;
+  --ink-2: #d3d9f2;
+  --muted: #a3acd3;
+  --faint: #7480b0;
+  --line: #243063;
+  --stroke: #243063;
+  --stroke-strong: #34428a;
+
+  --pri: #f28c28;
+  --onp: #1a1000;
+  --act: #f5a04a;
+  --sa: #3a2a24;
+
+  --blue: #f5a04a;
+  --blue-dark: #f28c28;
+  --blue-soft: rgb(245 160 74 / 12%);
+  --blue-border: rgb(245 160 74 / 32%);
+
+  --emerald: #4ade9b;
+  --emerald-dark: #6ee7b7;
+  --emerald-soft: rgb(74 222 155 / 12%);
+  --emerald-border: rgb(74 222 155 / 30%);
+
+  --amber: #f5a04a;
+  --amber-soft: #3a2a24;
+  --amber-border: rgb(245 160 74 / 36%);
+
+  --danger: #ff8a80;
+  --danger-soft: rgb(255 138 128 / 12%);
+  --danger-border: rgb(255 138 128 / 30%);
+  --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 10px 28px -12px rgb(0 0 0 / 50%);
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  color: var(--ink);
+  background: var(--bg);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
+}
+
+::selection {
+  color: var(--onp);
+  background: var(--pri);
+}
+
+#root {
+  min-height: 100vh;
+}
