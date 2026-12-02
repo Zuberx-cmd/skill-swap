@@ -1014,7 +1014,6 @@ export function App() {
 
         {view === 'listings' && (
           <MyListingsPage
-            user={user}
             listings={ownListings}
             onPost={() => {
               setEditingListing(null)

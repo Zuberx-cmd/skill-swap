@@ -31,7 +31,6 @@ export function ListingCard({
     : listing.price
       ? formatPrice(listing.price, listing.rateUnit, 'INR')
       : 'Paid (Open rate)'
-  const firstQa = listing.qa?.[0]
 
   return (
     <article
@@ -58,39 +57,18 @@ export function ListingCard({
         <p className="glass-card-desc">{listing.description || 'No description provided.'}</p>
       </div>
 
-      {!own && match ? (
-        <div className="barter-compare-strip">
-          <div>
-            <small>You Give</small>
-            <strong>{match.give}</strong>
-          </div>
-          <span className="swap-circle" aria-hidden="true">
-            <RepeatIcon size={13} />
-          </span>
-          <div className="barter-compare-right">
-            <small>You Get</small>
-            <strong>{match.get}</strong>
-          </div>
-        </div>
-      ) : (
-        <div className="barter-fallback-strip">
-          <RepeatIcon size={13} />
-          <span>
-            {listing.acceptsBarter
+      <p className="card-line">
+        <RepeatIcon size={13} />
+        <span>
+          {!own && match
+            ? `Your ${match.give} for their ${match.get}`
+            : listing.acceptsBarter
               ? listing.barterSkills.length > 0
-                ? `Barter for: ${listing.barterSkills.join(', ')}`
-                : 'Open to skill barter'
+                ? `Open to barter for ${listing.barterSkills.join(', ')}`
+                : 'Open to barter'
               : 'Paid sessions only'}
-          </span>
-        </div>
-      )}
-
-      {firstQa && (
-        <div className="qa-snippet">
-          <span>Q&amp;A: {firstQa.q}</span>
-          <strong>{firstQa.a}</strong>
-        </div>
-      )}
+        </span>
+      </p>
 
       <div className="glass-card-footer" onClick={(event) => event.stopPropagation()}>
         <div className="skill-peer">

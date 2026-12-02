@@ -17,7 +17,6 @@ import {
   formatTermsLabel,
   personForRequest,
   requestTurn,
-  sameSkill,
   senderId,
   senderName,
 } from '../utils/format'
@@ -25,12 +24,11 @@ import { Avatar } from './Avatar'
 import {
   CheckIcon,
   CloseIcon,
-  PlusIcon,
+  MessageIcon,
   QrCodeIcon,
   ReceiptIcon,
   SendIcon,
   SparklesIcon,
-  ZapIcon,
 } from './Icons'
 
 const QUICK_QUESTIONS = [
@@ -58,7 +56,6 @@ export function SlideOverDealDrawer({
   demoMode,
   onClose,
   onCreateOffer,
-  onQuickAddTeachSkill,
   onRespond,
   onCounterSubmit,
   onOpenCheckout,
@@ -96,14 +93,15 @@ export function SlideOverDealDrawer({
   const acceptsBarter = listing.acceptsBarter !== false
 
   // Start-offer state (when no swap thread exists yet for this listing)
-  const [offerKind, setOfferKind] = useState<'barter' | 'paid'>(
+  const [offerKind] = useState<'barter' | 'paid'>(
     acceptsPaid ? 'paid' : 'barter',
   )
-  const [offerTradeSkill, setOfferTradeSkill] = useState(barterChoices[0] || '')
-  const [offerAmount, setOfferAmount] = useState<number>(listing.price || 1500)
-  const [offerRateUnit, setOfferRateUnit] = useState<RateUnit>(listing.rateUnit || 'session')
+  const [offerTradeSkill] = useState(barterChoices[0] || '')
+  const [offerAmount] = useState<number>(listing.price || 1500)
+  const [offerRateUnit] = useState<RateUnit>(listing.rateUnit || 'session')
   const [openingNote, setOpeningNote] = useState('')
   const [startingOffer, setStartingOffer] = useState(false)
+  const [composing, setComposing] = useState(false)
 
   // Counteroffer state (when an active swap exists)
   const [counterKind, setCounterKind] = useState<'barter' | 'paid'>(terms?.kind || 'paid')
@@ -118,24 +116,9 @@ export function SlideOverDealDrawer({
   )
   const [counterNote, setCounterNote] = useState('')
   const [submittingCounter, setSubmittingCounter] = useState(false)
-  const [addingSkill, setAddingSkill] = useState('')
 
   const peer = activeSwap ? personForRequest(activeSwap, user) : listing.owner
   const ownerWants = listing.barterSkills.length ? listing.barterSkills : teacher.learnSkills
-  const missingSuggestions = ownerWants.filter((skill) => !sameSkill(user.teachSkills, skill))
-
-  async function handleQuickAdd(skill: string) {
-    setAddingSkill(skill)
-    try {
-      await onQuickAddTeachSkill(skill)
-      setOfferKind('barter')
-      setOfferTradeSkill(skill)
-      setCounterKind('barter')
-      setCounterTradeSkill(skill)
-    } finally {
-      setAddingSkill('')
-    }
-  }
 
   async function handleStartSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -144,7 +127,7 @@ export function SlideOverDealDrawer({
     try {
       const nextTerms: OfferTerms =
         offerKind === 'barter'
-          ? { kind: 'barter', skill: listing.skill, tradeSkill: offerTradeSkill }
+          ? { kind: 'barter', skill: listing.skill, tradeSkill: offerTradeSkill || ownerWants[0] || 'To be discussed' }
           : {
               kind: 'paid',
               skill: listing.skill,
@@ -215,6 +198,7 @@ export function SlideOverDealDrawer({
       </div>
 
       {/* Progress Stepper */}
+      {activeSwap && (
       <div className="drawer-stepper">
         <span className="step-done">1. Proposed</span>
         <span className={activeSwap && activeSwap.status !== 'pending' ? 'step-done' : 'step-todo'}>
@@ -224,9 +208,10 @@ export function SlideOverDealDrawer({
           3. Finalize {isPaid || (!activeSwap && offerKind === 'paid') ? '& Pay UPI' : 'Barter'}
         </span>
       </div>
+      )}
 
       {/* Built-in Session Q&A Block */}
-      {listing.qa && listing.qa.length > 0 && (
+      {activeSwap && listing.qa && listing.qa.length > 0 && (
         <div className="drawer-qa-box">
           <span className="qa-box-label">Session Q&amp;A &amp; Details</span>
           <div className="qa-items">
@@ -493,133 +478,68 @@ export function SlideOverDealDrawer({
         <form onSubmit={handleStartSubmit} className="drawer-start-form">
           <div className="drawer-about-box">
             <p>{listing.description || 'No description provided.'}</p>
-            <div className="drawer-skill-pills">
-              {listing.owner.teachSkills.map((item) => (
-                <span key={item} className="skill-chip">
-                  Teaches: {item}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div className="negotiate-panel-top">
-            <strong>Start from</strong>
-            <div className="seg-switch">
-              <button
-                type="button"
-                className={offerKind === 'barter' ? 'active' : ''}
-                disabled={!acceptsBarter || barterChoices.length === 0}
-                onClick={() => {
-                  setOfferKind('barter')
-                  setOfferTradeSkill(barterChoices[0] || '')
-                }}
-              >
-                Barter ⇄
-              </button>
-              <button
-                type="button"
-                className={offerKind === 'paid' ? 'active' : ''}
-                disabled={!acceptsPaid}
-                onClick={() => setOfferKind('paid')}
-              >
-                Paid ₹
-              </button>
-            </div>
-          </div>
-
-          {acceptsPaid && acceptsBarter && (
-            <p className="helper-note">
-              Opening at the listed terms. Barter or ₹ can still be switched and negotiated in the chat.
-            </p>
-          )}
-
-          {listing.acceptsBarter && barterChoices.length === 0 && (
-            <div className="drawer-assist">
-              <span>
-                {ownerWants.length > 0
-                  ? `${listing.owner.name.split(' ')[0]} wants: ${ownerWants.join(', ')}`
-                  : 'Add matching skills to barter or send a ₹ offer.'}
-              </span>
-              {listing.kind === 'teach' && missingSuggestions.length > 0 && (
-                <div className="assist-row">
-                  {missingSuggestions.map((skill) => (
-                    <button
-                      key={skill}
-                      type="button"
-                      className="mini-chip mini-chip-green"
-                      disabled={addingSkill === skill}
-                      onClick={() => void handleQuickAdd(skill)}
-                    >
-                      <PlusIcon size={11} />
-                      <span>I teach {skill}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-
-          {offerKind === 'barter' ? (
-            <label className="field">
-              <span>Skill you will teach in return</span>
-              <select
-                value={offerTradeSkill}
-                onChange={(event) => setOfferTradeSkill(event.target.value)}
-                required
-              >
-                {barterChoices.map((skill) => (
-                  <option key={skill} value={skill}>
-                    Your {skill} ⇄ Their {listing.skill}
-                  </option>
+            {listing.qa && listing.qa.length > 0 && (
+              <dl className="ds-qa">
+                {listing.qa.map((item) => (
+                  <div key={item.q}>
+                    <dt>{item.q}</dt>
+                    <dd>{item.a}</dd>
+                  </div>
                 ))}
-              </select>
-            </label>
+              </dl>
+            )}
+          </div>
+
+          <dl className="ds-facts">
+            <div>
+              <dt>Listed as</dt>
+              <dd>
+                {acceptsPaid
+                  ? listing.price
+                    ? `₹${listing.price.toLocaleString('en-IN')} / ${listing.rateUnit === 'fixed' ? 'project' : listing.rateUnit}`
+                    : 'Paid, rate open'
+                  : 'Barter only'}
+              </dd>
+            </div>
+            {acceptsBarter && ownerWants.length > 0 && (
+              <div>
+                <dt>{listing.owner.name.split(' ')[0]} would take</dt>
+                <dd>{ownerWants.join(', ')}</dd>
+              </div>
+            )}
+          </dl>
+
+          {!composing ? (
+            <button type="button" className="btn btn-blue btn-full" onClick={() => setComposing(true)}>
+              <MessageIcon size={15} />
+              <span>Message {listing.owner.name.split(' ')[0]}</span>
+            </button>
           ) : (
-            <div className="counter-grid-2">
+            <div className="ds-compose">
               <label className="field">
-                <span>Offer Amount (₹ INR)</span>
-                <input
-                  type="number"
-                  min="1"
-                  max="100000"
-                  value={offerAmount}
-                  onChange={(event) => setOfferAmount(Number(event.target.value))}
-                  required
+                <span>Your message</span>
+                <textarea
+                  rows={3}
+                  maxLength={300}
+                  autoFocus
+                  value={openingNote}
+                  onChange={(event) => setOpeningNote(event.target.value)}
+                  placeholder={`Hi ${listing.owner.name.split(' ')[0]}, I'd like to learn this. When are you free?`}
                 />
               </label>
-              <label className="field">
-                <span>Rate Applies Per</span>
-                <select
-                  value={offerRateUnit}
-                  onChange={(event) => setOfferRateUnit(event.target.value as RateUnit)}
-                >
-                  <option value="session">Session</option>
-                  <option value="hour">Hour</option>
-                  <option value="fixed">Project</option>
-                </select>
-              </label>
+              <p className="helper-note">
+                This opens a chat at the listed terms. Barter, ₹ and the price can all be changed there.
+              </p>
+              <div className="ds-compose-actions">
+                <button type="button" className="btn btn-glass" onClick={() => setComposing(false)}>
+                  Cancel
+                </button>
+                <button type="submit" className="btn btn-blue" disabled={startingOffer}>
+                  {startingOffer ? 'Opening…' : 'Send'}
+                </button>
+              </div>
             </div>
           )}
-
-          <label className="field">
-            <span>Ask details or introduce your proposal</span>
-            <textarea
-              rows={3}
-              maxLength={300}
-              value={openingNote}
-              onChange={(event) => setOpeningNote(event.target.value)}
-              placeholder={`Ask ${peer.name.split(' ')[0]} about timing, skill level, or barter scope…`}
-            />
-          </label>
-
-          <button
-            type="submit"
-            className="btn btn-blue btn-full"
-            disabled={startingOffer || (offerKind === 'barter' ? !offerTradeSkill : offerAmount < 1)}
-          >
-            <ZapIcon size={15} />
-            <span>{startingOffer ? 'Opening Chat…' : 'Send Offer & Open Chat'}</span>
-          </button>
         </form>
       )}
     </aside>

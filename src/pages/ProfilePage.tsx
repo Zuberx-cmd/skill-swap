@@ -31,6 +31,7 @@ export function ProfilePage({
   const [saving, setSaving] = useState(false)
   const [newTeach, setNewTeach] = useState('')
   const [newLearn, setNewLearn] = useState('')
+  const [tab, setTab] = useState<'profile' | 'skills' | 'wallet'>('profile')
 
   const finalizedDeals = requests.filter((req) => req.status === 'accepted')
   const paidReceipts = requests.filter((req) => req.payment?.status === 'paid')
@@ -54,31 +55,30 @@ export function ProfilePage({
     <div className="page-stack">
       <section className="page-top">
         <div>
-          <h1>Profile & Wallet</h1>
-          <p>
-            Manage your teach/learn skills for automatic barter matching and review payment receipts.
-          </p>
+          <h1>Your account</h1>
+          <p>{user.name}{user.location ? ` · ${user.location}` : ''}</p>
         </div>
         {demoMode && (
           <button type="button" className="btn btn-blue" onClick={onSignIn}>
-            Sign in to save permanently
+            Sign in to save
           </button>
         )}
       </section>
 
-      {demoMode && (
-        <div className="info-banner">
-          <span>
-            Exploring in <strong>Sandbox Preview</strong>.{' '}
-            <button type="button" className="text-btn" onClick={onSignIn}>
-              Sign in or create an account
-            </button>{' '}
-            to save your profile to the database.
-          </span>
-        </div>
-      )}
+      <div className="acct-tabs" role="tablist">
+        {([
+          ['profile', 'Profile'],
+          ['skills', 'Skills'],
+          ['wallet', `Receipts & deals${paidReceipts.length + finalizedDeals.length ? ` (${paidReceipts.length + finalizedDeals.length})` : ''}`],
+        ] as const).map(([id, label]) => (
+          <button key={id} type="button" role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => setTab(id)}>
+            {label}
+          </button>
+        ))}
+      </div>
 
-      <div className="profile-grid">
+      <div className="acct-body">
+        {tab === 'profile' && (
         <section className="card profile-card">
           <div className="profile-banner">
             <Avatar person={user} size="lg" />
@@ -131,7 +131,11 @@ export function ProfilePage({
               </button>
             </div>
           </form>
+        </section>
+        )}
 
+        {tab === 'skills' && (
+        <section className="card profile-card">
           <SkillBucket
             title="Skills I can teach"
             subtitle="Used for teaching listings & barter offers you send"
@@ -164,7 +168,9 @@ export function ProfilePage({
             onRemove={(skill) => onRemoveSkill('learnSkills', skill)}
           />
         </section>
+        )}
 
+        {tab === 'wallet' && (
         <aside className="profile-aside">
           <section className="card ledger-card">
             <div className="ledger-head">
@@ -192,7 +198,7 @@ export function ProfilePage({
                     </div>
                     <div className="ledger-amount">
                       <strong>{formatMoney(swap.payment?.amount || 0, swap.payment?.currency || 'INR')}</strong>
-                      <span>Mock Paid</span>
+                      <span>Paid</span>
                     </div>
                   </button>
                 ))}
@@ -237,6 +243,7 @@ export function ProfilePage({
             )}
           </section>
         </aside>
+        )}
       </div>
     </div>
   )

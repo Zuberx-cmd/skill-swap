@@ -1,4 +1,3 @@
-import { JoinScene, SwapScene } from '../components/Scenes'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { EyeIcon, EyeOffIcon, SwapIcon, ZapIcon } from '../components/Icons'
@@ -65,20 +64,33 @@ export function AuthPage({
           <span>Swapmeet</span>
         </div>
 
-        <div className="auth-scene">{registerMode ? <JoinScene /> : <SwapScene />}</div>
-
-        <h1>{registerMode ? 'Join people swapping skills near you.' : 'Pick up where you left off.'}</h1>
+        <h1 className="auth-serif">
+          {registerMode ? 'Teach one thing. Learn another.' : 'Good to see you again.'}
+        </h1>
         <p className="auth-hero-lead">
           {registerMode
-            ? 'List one skill you teach and one you want to learn. Offers, counters and the final deal all happen in chat.'
-            : 'Your offers, counters and open chats are waiting in the deal room.'}
+            ? 'Tell us what you can teach and what you are curious about. You can haggle over the details with whoever you match with.'
+            : 'Your chats and offers are right where you left them.'}
         </p>
 
-        <ul className="auth-points">
-          <li><b>Negotiate first.</b> Nothing is final until you both accept.</li>
-          <li><b>Barter, ₹ or both.</b> Decide the format in the chat.</li>
-          <li><b>Sandbox checkout.</b> No real money moves.</li>
-        </ul>
+        <div className="auth-collage" aria-hidden="true">
+          <div className="tk tk-a">
+            <span className="tk-tape" />
+            <div className="tk-who"><i>P</i><div><b>Priya</b><small>Delhi</small></div></div>
+            <p>Teaches <b>sourdough</b>, wants a <b>logo</b> for her stall.</p>
+            <span className="tk-tag">Barter</span>
+          </div>
+          <div className="tk tk-b">
+            <div className="tk-who"><i>R</i><div><b>Rohan</b><small>Jaipur</small></div></div>
+            <p>JavaScript from zero, live, weekends.</p>
+            <span className="tk-tag tk-tag-pay">₹600 / hr</span>
+          </div>
+          <div className="tk tk-c">
+            <div className="tk-msg">Could we do Saturdays? I can throw in a logo.</div>
+            <div className="tk-msg tk-msg-me">Done. Bring the starter.</div>
+          </div>
+          <span className="tk-stamp">agreed</span>
+        </div>
       </section>
 
       <section className="auth-glass-card">
@@ -87,8 +99,8 @@ export function AuthPage({
             <h2>{registerMode ? 'Create your account' : 'Sign in'}</h2>
             <p>
               {registerMode
-                ? 'Takes a minute. List what you teach and what you want to learn.'
-                : 'Welcome back. Pick up your chats where you left them.'}
+                ? 'Two minutes, and you can edit all of it later.'
+                : 'Use the email you signed up with.'}
             </p>
           </div>
           <span className={`api-pill ${apiOnline === true ? 'online' : apiOnline === false ? 'offline' : 'checking'}`}>
@@ -119,7 +131,6 @@ export function AuthPage({
         </div>
 
         <form className="stack-form" onSubmit={handleSubmit}>
-          {registerMode && <div className="form-sec">About you</div>}
           {registerMode && (
             <div className="field-row-2">
               <label className="field">
@@ -148,8 +159,6 @@ export function AuthPage({
               </label>
             </div>
           )}
-
-          {registerMode && <div className="form-sec">Your account</div>}
           <label className="field">
             <span>Email address</span>
             <input
@@ -187,8 +196,6 @@ export function AuthPage({
               </button>
             </div>
           </label>
-
-          {registerMode && <div className="form-sec">Your skills <small>You can add more later</small></div>}
           {registerMode && (
             <div className="field-row-2">
               <label className="field">

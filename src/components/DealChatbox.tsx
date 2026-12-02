@@ -6,8 +6,6 @@ import {
   currentTerms,
   formatMoney,
   formatPaymentMethod,
-  formatPrice,
-  formatTermsLabel,
   personForRequest,
   requestTurn,
   senderId,
@@ -132,381 +130,279 @@ export function DealChatbox({
     }
   }
 
+  const firstName = other.name.split(' ')[0]
+  const decided = request.status === 'accepted'
+  const timeOf = (iso: string) =>
+    new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+
   return (
-    <div className="chatbox">
-      <header className="chatbox-header">
-        <div className="chatbox-peer">
+    <>
+      <section className="dr-chat" aria-label={`Conversation with ${other.name}`}>
+        <header className="dr-chat-head">
           <Avatar person={other} size="md" />
-          <div className="chatbox-peer-meta">
-            <div className="chatbox-peer-title">
-              <h2>{other.name}</h2>
-              <span className={`status-pill status-pill-${statusBadge.tone}`}>{statusBadge.label}</span>
-            </div>
+          <div className="dr-chat-who">
+            <h2>{other.name}</h2>
             <p>
-              {request.listing.kind === 'teach' ? 'Teaching' : 'Seeking'}:{' '}
-              <strong>{request.listing.skill}</strong>
+              {request.listing.skill}
               {other.location ? ` · ${other.location}` : ''}
             </p>
           </div>
+          <span className={`dr-status dr-status-${statusBadge.tone}`}>{statusBadge.label}</span>
+        </header>
+
+        <div className="dr-timeline" aria-live="polite">
+          {messages.map((message) => {
+            const mine = senderId(message) === user._id
+            const author = mine ? 'You' : senderName(message) || other.name
+            const kind = classifyMessage(message.text)
+
+            if (kind !== 'chat') {
+              return (
+                <div key={message._id} className={`dr-event dr-event-${kind}`}>
+                  <span>
+                    {author} · {timeOf(message.createdAt)}
+                  </span>
+                  <p>{message.text}</p>
+                </div>
+              )
+            }
+
+            return (
+              <div key={message._id} className={mine ? 'dr-msg dr-msg-mine' : 'dr-msg'}>
+                <p>{message.text}</p>
+                <time>{timeOf(message.createdAt)}</time>
+              </div>
+            )
+          })}
+          <div ref={messageEndRef} />
         </div>
 
-        <div className="chatbox-terms-box">
-          <span className="terms-caption">
-            {request.status === 'accepted' ? 'Finalized Terms' : 'Current Terms'}
-          </span>
-          <strong className="terms-headline">
-            {isPaid ? <QrCodeIcon size={14} /> : <RepeatIcon size={14} />}
-            <span>{formatTermsLabel(terms, 'INR')}</span>
-          </strong>
-        </div>
-      </header>
-
-      {request.status !== 'rejected' && (
-        <div className="deal-stepper" aria-label="Deal progress">
-          {steps.map((step, index) => (
-            <div
-              key={step.label}
-              className={step.done ? 'stepper-step stepper-step-done' : 'stepper-step'}
-            >
-              <span className="stepper-dot">{step.done ? <CheckIcon size={11} /> : index + 1}</span>
-              <span className="stepper-label">{step.label}</span>
+        {request.status !== 'rejected' ? (
+          <form className="dr-composer" onSubmit={onSendMessage}>
+            {messages.length < 4 && (
+              <div className="dr-suggest">
+                {QUICK_PROMPTS.slice(0, 3).map((prompt) => (
+                  <button key={prompt} type="button" onClick={() => setChatDraft(prompt)}>
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="dr-composer-row">
+              <label htmlFor="deal-chat-input" className="visually-hidden">
+                Message {other.name}
+              </label>
+              <textarea
+                id="deal-chat-input"
+                value={chatDraft}
+                onChange={(event) => setChatDraft(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' && !event.shiftKey) {
+                    event.preventDefault()
+                    if (chatDraft.trim()) event.currentTarget.form?.requestSubmit()
+                  }
+                }}
+                maxLength={1500}
+                rows={1}
+                placeholder={`Message ${firstName}`}
+              />
+              <button type="submit" className="btn btn-blue" disabled={!chatDraft.trim()} aria-label="Send message">
+                <SendIcon size={16} />
+              </button>
             </div>
-          ))}
-        </div>
-      )}
+          </form>
+        ) : (
+          <div className="dr-closed">This offer was declined. You can start a new one from Explore.</div>
+        )}
+      </section>
 
-      {request.status === 'accepted' && isPaid && (
-        <div className={`settlement-banner ${isPaidDone ? 'settlement-paid' : 'settlement-due'}`}>
-          {isPaidDone && request.payment ? (
-            <>
-              <div className="settlement-info">
-                <ShieldCheckIcon size={18} />
-                <div>
-                  <strong>
-                    Mock Payment Complete · {formatMoney(request.payment.amount, request.payment.currency)}
-                  </strong>
-                  <span>
-                    {formatPaymentMethod(request.payment.method, request.payment)} · Ref{' '}
-                    <code className="mono-id">{request.payment.transactionId}</code>
-                  </span>
-                </div>
-              </div>
-              <button
-                type="button"
-                className="btn btn-glass btn-sm"
-                onClick={() => onOpenCheckout(request)}
-              >
-                <ReceiptIcon size={14} />
-                <span>View Receipt</span>
-              </button>
-            </>
-          ) : isLearner ? (
-            <>
-              <div className="settlement-info">
-                <QrCodeIcon size={18} />
-                <div>
-                  <strong>Deal Finalized · Payment Gateway Ready</strong>
-                  <span>
-                    Pay {formatPrice(Number(terms.amount), terms.rateUnit, 'INR')} via Mock UPI, Card, or Wallet.
-                  </span>
-                </div>
-              </div>
-              <button
-                type="button"
-                className="btn btn-emerald btn-sm"
-                onClick={() => onOpenCheckout(request)}
-              >
-                <QrCodeIcon size={14} />
-                <span>Pay {formatMoney(Number(terms.amount || 0), 'INR')}</span>
-              </button>
-            </>
+      <aside className="dr-panel" aria-label="Deal terms">
+        <div className="dr-block">
+          <span className="dr-label">{decided ? 'Agreed terms' : 'Current terms'}</span>
+          {isPaid ? (
+            <div className="dr-terms">
+              <strong>{formatMoney(Number(terms.amount || 0), 'INR')}</strong>
+              <span>per {terms.rateUnit === 'fixed' ? 'project' : terms.rateUnit}</span>
+            </div>
           ) : (
-            <div className="settlement-info">
-              <QrCodeIcon size={18} />
-              <div>
-                <strong>Terms finalized ({formatPrice(Number(terms.amount), terms.rateUnit, 'INR')})</strong>
-                <span>Waiting for {request.learner.name} to complete Mock UPI payment.</span>
-              </div>
+            <div className="dr-terms dr-terms-barter">
+              <strong>{terms.tradeSkill}</strong>
+              <RepeatIcon size={15} />
+              <strong>{terms.skill}</strong>
             </div>
           )}
+          <p className="dr-fine">
+            {request.listing.kind === 'teach' ? 'Teaching' : 'Learning'} {request.listing.skill}
+          </p>
         </div>
-      )}
 
-      {request.status === 'accepted' && !isPaid && (
-        <div className="settlement-banner settlement-barter">
-          <div className="settlement-info">
-            <RepeatIcon size={18} />
-            <div>
-              <strong>Barter Swap Finalized: {terms.tradeSkill} ⇄ {terms.skill}</strong>
-              <span>Use the chat below to lock in a date, time, and session format.</span>
+        {request.status !== 'rejected' && (
+          <ol className="dr-steps" aria-label="Deal progress">
+            {steps.map((step) => (
+              <li key={step.label} className={step.done ? 'done' : ''}>
+                <span>{step.done ? <CheckIcon size={11} /> : null}</span>
+                {step.label}
+              </li>
+            ))}
+          </ol>
+        )}
+
+        <div className="dr-block dr-actions">
+          {canReply && (
+            <>
+              <button type="button" className="btn btn-blue btn-full" onClick={() => onRespond(request, 'accept')}>
+                <CheckIcon size={15} />
+                <span>{isPaid && isLearner ? 'Accept and pay' : 'Accept terms'}</span>
+              </button>
+              <button
+                type="button"
+                className="btn btn-glass btn-full"
+                onClick={() => setNegotiateOpen((prev) => !prev)}
+              >
+                <RepeatIcon size={15} />
+                <span>{negotiateOpen ? 'Close counter' : 'Counter offer'}</span>
+              </button>
+              <button type="button" className="dr-link dr-link-danger" onClick={() => onRespond(request, 'reject')}>
+                Decline
+              </button>
+            </>
+          )}
+
+          {decided && isPaid && !isPaidDone && isLearner && (
+            <button type="button" className="btn btn-cta btn-full" onClick={() => onOpenCheckout(request)}>
+              <QrCodeIcon size={15} />
+              <span>Pay {formatMoney(Number(terms.amount || 0), 'INR')}</span>
+            </button>
+          )}
+          {decided && isPaid && !isPaidDone && !isLearner && (
+            <p className="dr-fine">Waiting for {request.learner.name} to pay.</p>
+          )}
+          {decided && isPaidDone && request.payment && (
+            <div className="dr-receipt">
+              <ShieldCheckIcon size={16} />
+              <div>
+                <strong>Paid {formatMoney(request.payment.amount, request.payment.currency)}</strong>
+                <span>{formatPaymentMethod(request.payment.method, request.payment)}</span>
+                <code className="mono-id">{request.payment.transactionId}</code>
+              </div>
+              <button type="button" className="dr-link" onClick={() => onOpenCheckout(request)}>
+                <ReceiptIcon size={13} /> Receipt
+              </button>
             </div>
-          </div>
-        </div>
-      )}
+          )}
+          {decided && !isPaid && (
+            <p className="dr-fine">Barter agreed. Use the chat to settle the date and format.</p>
+          )}
+          {!canReply && !decided && request.status !== 'rejected' && (
+            <p className="dr-fine">Waiting on {firstName} to respond.</p>
+          )}
 
-      {canReply && (
-        <div className="negotiation-bar">
-          <div className="negotiation-bar-copy">
-            <strong>
-              {request.status === 'countered' ? 'Counteroffer on the table' : 'Offer waiting for your decision'}
-            </strong>
-            <span>Finalize to accept terms (opens Mock UPI for paid deals), counter in chat, or decline.</span>
-          </div>
-          <div className="negotiation-bar-actions">
-            <button
-              type="button"
-              className="btn btn-emerald btn-sm"
-              onClick={() => onRespond(request, 'accept')}
-            >
-              <CheckIcon size={14} />
-              <span>{isPaid && isLearner ? 'Finalize & Open Pay' : 'Finalize & Accept'}</span>
-            </button>
-            <button
-              type="button"
-              className={negotiateOpen ? 'btn btn-blue btn-sm' : 'btn btn-glass btn-sm'}
-              onClick={() => setNegotiateOpen((prev) => !prev)}
-            >
-              <RepeatIcon size={14} />
-              <span>{negotiateOpen ? 'Hide Counter' : 'Negotiate / Counter'}</span>
-            </button>
-            <button
-              type="button"
-              className="btn btn-ghost-danger btn-sm"
-              onClick={() => onRespond(request, 'reject')}
-            >
-              Decline
-            </button>
-          </div>
+          {negotiateOpen && canReply && (
+            <form className="dr-counter" onSubmit={handleCounterForm}>
+              <div className="dr-seg">
+                <button
+                  type="button"
+                  className={counterKind === 'barter' ? 'on' : ''}
+                  disabled={!request.listing.acceptsBarter || barterChoices.length === 0}
+                  onClick={() => {
+                    setCounterKind('barter')
+                    setCounterTradeSkill(barterChoices[0] || '')
+                  }}
+                >
+                  Barter
+                </button>
+                <button
+                  type="button"
+                  className={counterKind === 'paid' ? 'on' : ''}
+                  disabled={request.listing.acceptsPaid === false}
+                  onClick={() => setCounterKind('paid')}
+                >
+                  Pay in ₹
+                </button>
+              </div>
+              {counterKind === 'barter' ? (
+                <label className="field">
+                  <span>You offer</span>
+                  <select value={counterTradeSkill} onChange={(e) => setCounterTradeSkill(e.target.value)} required>
+                    {barterChoices.map((skill) => (
+                      <option key={skill} value={skill}>
+                        {skill}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : (
+                <div className="field-row-2">
+                  <label className="field">
+                    <span>Amount (₹)</span>
+                    <input
+                      type="number"
+                      min="1"
+                      max="100000"
+                      value={counterAmount}
+                      onChange={(e) => setCounterAmount(Number(e.target.value))}
+                      required
+                    />
+                  </label>
+                  <label className="field">
+                    <span>Per</span>
+                    <select value={counterRateUnit} onChange={(e) => setCounterRateUnit(e.target.value as RateUnit)}>
+                      <option value="session">Session</option>
+                      <option value="hour">Hour</option>
+                      <option value="fixed">Project</option>
+                    </select>
+                  </label>
+                </div>
+              )}
+              <label className="field">
+                <span>Note</span>
+                <input
+                  type="text"
+                  maxLength={300}
+                  value={counterNote}
+                  onChange={(e) => setCounterNote(e.target.value)}
+                  placeholder="Optional"
+                />
+              </label>
+              <button
+                type="submit"
+                className="btn btn-blue btn-full"
+                disabled={submittingCounter || (counterKind === 'barter' ? !counterTradeSkill : counterAmount < 1)}
+              >
+                {submittingCounter ? 'Sending…' : 'Send counter'}
+              </button>
+            </form>
+          )}
         </div>
-      )}
 
-      {demoMode && request.status !== 'rejected' && onSimulatePartner && (
-        <div className="demo-sim-bar">
-          <span className="demo-sim-label">
-            <SparklesIcon size={13} />
-            Demo Sandbox Controls
-          </span>
-          <div className="demo-sim-actions">
-            <button
-              type="button"
-              className="chip-btn"
-              onClick={() => onSimulatePartner(request, 'reply')}
-            >
-              Simulate {other.name.split(' ')[0]} message
+        {request.listing.description && (
+          <div className="dr-block">
+            <span className="dr-label">About this listing</span>
+            <p className="dr-fine">{request.listing.description}</p>
+          </div>
+        )}
+
+        {demoMode && request.status !== 'rejected' && onSimulatePartner && (
+          <details className="dr-demo">
+            <summary>
+              <SparklesIcon size={12} /> Demo tools
+            </summary>
+            <button type="button" onClick={() => onSimulatePartner(request, 'reply')}>
+              {firstName} sends a message
             </button>
             {!canReply && (request.status === 'pending' || request.status === 'countered') && (
               <>
-                <button
-                  type="button"
-                  className="chip-btn"
-                  onClick={() => onSimulatePartner(request, 'counter')}
-                >
-                  Simulate counteroffer
+                <button type="button" onClick={() => onSimulatePartner(request, 'counter')}>
+                  {firstName} counters
                 </button>
-                <button
-                  type="button"
-                  className="chip-btn chip-btn-pine"
-                  onClick={() => onSimulatePartner(request, 'accept')}
-                >
-                  Simulate partner accepts
+                <button type="button" onClick={() => onSimulatePartner(request, 'accept')}>
+                  {firstName} accepts
                 </button>
               </>
             )}
-          </div>
-        </div>
-      )}
-
-      <div className="chat-timeline" aria-live="polite">
-        <div className="chat-context-card">
-          <span className="context-tag">
-            {request.listing.kind === 'teach' ? 'Teaching Listing' : 'Learning Request'}
-          </span>
-          <strong>{request.listing.skill}</strong>
-          <p>{request.listing.description || 'No listing description provided.'}</p>
-        </div>
-
-        {messages.map((message) => {
-          const mine = senderId(message) === user._id
-          const author = mine ? 'You' : senderName(message) || other.name
-          const kind = classifyMessage(message.text)
-
-          if (kind !== 'chat') {
-            return (
-              <div key={message._id} className={`timeline-event timeline-event-${kind}`}>
-                <div className="timeline-event-head">
-                  <span>{author}</span>
-                  <time>
-                    {new Date(message.createdAt).toLocaleTimeString([], {
-                      hour: 'numeric',
-                      minute: '2-digit',
-                    })}
-                  </time>
-                </div>
-                <p>{message.text}</p>
-              </div>
-            )
-          }
-
-          return (
-            <article key={message._id} className={mine ? 'bubble-row bubble-row-mine' : 'bubble-row'}>
-              <div className={mine ? 'chat-bubble chat-bubble-mine' : 'chat-bubble'}>
-                {!mine && <span className="bubble-author">{author}</span>}
-                <p>{message.text}</p>
-                <time>
-                  {new Date(message.createdAt).toLocaleTimeString([], {
-                    hour: 'numeric',
-                    minute: '2-digit',
-                  })}
-                </time>
-              </div>
-            </article>
-          )
-        })}
-        <div ref={messageEndRef} />
-      </div>
-
-      {negotiateOpen && canReply && (
-        <form className="inline-counter-drawer" onSubmit={handleCounterForm}>
-          <div className="inline-counter-head">
-            <strong>Propose new terms in chat</strong>
-            <div className="segmented-mini">
-              <button
-                type="button"
-                className={counterKind === 'barter' ? 'active' : ''}
-                disabled={!request.listing.acceptsBarter || barterChoices.length === 0}
-                onClick={() => {
-                  setCounterKind('barter')
-                  setCounterTradeSkill(barterChoices[0] || '')
-                }}
-              >
-                Barter
-              </button>
-              <button
-                type="button"
-                className={counterKind === 'paid' ? 'active' : ''}
-                disabled={request.listing.acceptsPaid === false}
-                onClick={() => setCounterKind('paid')}
-              >
-                Paid (₹)
-              </button>
-            </div>
-          </div>
-
-          <div className="inline-counter-fields">
-            {counterKind === 'barter' ? (
-              <label className="field">
-                <span>Trade skill offered</span>
-                <select
-                  value={counterTradeSkill}
-                  onChange={(event) => setCounterTradeSkill(event.target.value)}
-                  required
-                >
-                  {barterChoices.map((skill) => (
-                    <option key={skill} value={skill}>
-                      {skill}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ) : (
-              <>
-                <label className="field">
-                  <span>Counter price (₹ INR)</span>
-                  <input
-                    type="number"
-                    min="1"
-                    max="100000"
-                    value={counterAmount}
-                    onChange={(event) => setCounterAmount(Number(event.target.value))}
-                    required
-                  />
-                </label>
-                <label className="field">
-                  <span>Per</span>
-                  <select
-                    value={counterRateUnit}
-                    onChange={(event) => setCounterRateUnit(event.target.value as RateUnit)}
-                  >
-                    <option value="session">Session</option>
-                    <option value="hour">Hour</option>
-                    <option value="fixed">Project</option>
-                  </select>
-                </label>
-              </>
-            )}
-
-            <label className="field inline-counter-note">
-              <span>Note to {other.name.split(' ')[0]}</span>
-              <input
-                type="text"
-                maxLength={300}
-                value={counterNote}
-                onChange={(event) => setCounterNote(event.target.value)}
-                placeholder="e.g., How about Saturday morning?"
-              />
-            </label>
-          </div>
-
-          <div className="inline-counter-actions">
-            <button type="button" className="btn btn-glass btn-sm" onClick={() => setNegotiateOpen(false)}>
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="btn btn-dark btn-sm"
-              disabled={submittingCounter || (counterKind === 'barter' ? !counterTradeSkill : counterAmount < 1)}
-            >
-              {submittingCounter ? 'Sending…' : 'Send Counteroffer'}
-            </button>
-          </div>
-        </form>
-      )}
-
-      {request.status !== 'rejected' ? (
-        <form className="chat-composer" onSubmit={onSendMessage}>
-          <div className="quick-prompts" aria-label="Quick detail questions">
-            {QUICK_PROMPTS.map((prompt) => (
-              <button
-                key={prompt}
-                type="button"
-                className="prompt-chip"
-                onClick={() => setChatDraft(prompt)}
-              >
-                {prompt}
-              </button>
-            ))}
-          </div>
-          <div className="chat-composer-row">
-            <label htmlFor="deal-chat-input" className="visually-hidden">
-              Message {other.name}
-            </label>
-            <textarea
-              id="deal-chat-input"
-              value={chatDraft}
-              onChange={(event) => setChatDraft(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' && !event.shiftKey) {
-                  event.preventDefault()
-                  if (chatDraft.trim()) {
-                    event.currentTarget.form?.requestSubmit()
-                  }
-                }
-              }}
-              maxLength={1500}
-              rows={2}
-              placeholder={`Ask ${other.name.split(' ')[0]} for details, scheduling, or barter ideas…`}
-            />
-            <button type="submit" className="btn btn-dark send-btn" disabled={!chatDraft.trim()}>
-              <SendIcon size={15} />
-              <span>Send</span>
-            </button>
-          </div>
-        </form>
-      ) : (
-        <div className="chat-closed-footer">
-          This offer was declined. You can start a new offer from Explore Skills anytime.
-        </div>
-      )}
-    </div>
+          </details>
+        )}
+      </aside>
+    </>
   )
 }

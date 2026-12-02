@@ -55,20 +55,10 @@ export function DealsPage({
   }, [requests, tab, user])
 
   const actionCount = requests.filter((req) => requestTurn(req, user)).length
-  const finalizedCount = requests.filter((req) => req.status === 'accepted').length
 
   return (
-    <div className="page-stack">
-      <section className="page-top">
-        <div>
-          <h1>Deals & Chat</h1>
-          <p>
-            Negotiate barter or cash terms, ask for details, finalize agreements, and open the payment gateway.
-          </p>
-        </div>
-      </section>
-
-      <div className="deals-workspace">
+    <div className="dr-page">
+      <div className="dr-workspace">
         <aside className="deals-sidebar" aria-label="Deal conversations">
           <div className="deals-sidebar-top">
             <div className="deals-tabs" role="tablist">
@@ -79,7 +69,7 @@ export function DealsPage({
                 className={tab === 'all' ? 'active' : ''}
                 onClick={() => setTab('all')}
               >
-                All ({requests.length})
+                All
               </button>
               <button
                 type="button"
@@ -88,7 +78,7 @@ export function DealsPage({
                 className={tab === 'action' ? 'active' : ''}
                 onClick={() => setTab('action')}
               >
-                Action ({actionCount})
+                Needs you{actionCount ? ` ${actionCount}` : ''}
               </button>
               <button
                 type="button"
@@ -97,7 +87,7 @@ export function DealsPage({
                 className={tab === 'finalized' ? 'active' : ''}
                 onClick={() => setTab('finalized')}
               >
-                Finalized ({finalizedCount})
+                Agreed
               </button>
               <button
                 type="button"
@@ -106,7 +96,7 @@ export function DealsPage({
                 className={tab === 'declined' ? 'active' : ''}
                 onClick={() => setTab('declined')}
               >
-                Declined
+                Closed
               </button>
             </div>
           </div>
@@ -177,7 +167,7 @@ export function DealsPage({
           </div>
         </aside>
 
-        <section className="deals-main">
+        <section className="dr-main">
           {selectedRequest ? (
             <DealChatbox
               key={`${selectedRequest._id}:${selectedRequest.status}:${selectedRequest.counterOffer?.createdAt || ''}`}
@@ -199,9 +189,9 @@ export function DealsPage({
               <div className="deals-empty-icon">
                 <MessageIcon size={24} />
               </div>
-              <h2>Select a deal conversation</h2>
+              <h2>Pick a conversation</h2>
               <p>
-                Pick an active thread on the left to ask questions, propose barter or paid counteroffers, finalize terms, or complete mock payment.
+                Your offers and chats show up on the left.
               </p>
               {requests.length === 0 && (
                 <button type="button" className="btn btn-blue" onClick={onGoBrowse}>
