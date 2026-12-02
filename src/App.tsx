@@ -397,22 +397,6 @@ export function App() {
     return swapData.requests
   }
 
-  async function quickAddTeachSkill(skill: string) {
-    const trimmed = skill.trim()
-    if (!trimmed) return
-    if (session) {
-      const next = Array.from(new Set([...session.user.teachSkills, trimmed]))
-      const { user: saved } = await api.updateProfile(session.token, { teachSkills: next })
-      setSession({ ...session, user: saved })
-      setToast(`Added "${trimmed}" to your teach skills.`)
-      return
-    }
-    setLocalUser((prev) => ({
-      ...prev,
-      teachSkills: Array.from(new Set([...prev.teachSkills, trimmed])),
-    }))
-    setToast(`Added "${trimmed}" to your teach skills.`)
-  }
 
   async function createOfferFromDrawer(listing: Listing, terms: OfferTerms, message: string) {
     if (session) {
@@ -425,8 +409,9 @@ export function App() {
           api.getMessages(session.token, swapId).then((res) => setMessages(res.messages)),
         ])
         setSelectedSwapId(swapId)
-        setDrawerListingId(listing._id)
-        setToast('Offer sent! Chat is now live.')
+        setDrawerListingId('')
+        setView('offers')
+        setToast('Chat opened. Work out the details there.')
       } catch (error) {
         setToast(error instanceof Error ? error.message : 'Could not send offer.')
       }
@@ -462,8 +447,9 @@ export function App() {
     setRequests((prev) => [newRequest, ...prev])
     setDemoThreads((prev) => ({ ...prev, [id]: [firstMsg] }))
     setSelectedSwapId(id)
-    setDrawerListingId(listing._id)
-    setToast('Offer sent! Chat is now live.')
+    setDrawerListingId('')
+    setView('offers')
+    setToast('Chat opened. Work out the details there.')
   }
 
   async function counterInChat(request: SwapRequest, terms: OfferTerms, message: string) {
@@ -886,6 +872,7 @@ export function App() {
   }
 
   function openExistingDeal(swap: SwapRequest) {
+    setDrawerListingId('')
     setSelectedSwapId(swap._id)
     setView('offers')
   }
@@ -964,11 +951,6 @@ export function App() {
             requests={requests}
             selectedListing={drawerListing}
             selectedSwap={drawerSwap}
-            messages={visibleMessages}
-            chatDraft={chatDraft}
-            setChatDraft={setChatDraft}
-            messageEndRef={messageEndRef}
-            demoMode={demoMode}
             locationOptions={locationOptions}
             query={query}
             setQuery={setQuery}
@@ -999,12 +981,7 @@ export function App() {
             }}
             onCloseDrawer={() => setDrawerListingId('')}
             onCreateOffer={createOfferFromDrawer}
-            onQuickAddTeachSkill={quickAddTeachSkill}
-            onRespond={respondToOffer}
-            onCounterSubmit={counterInChat}
-            onOpenCheckout={(req) => setCheckoutRequest(req)}
-            onSendMessage={sendMessage}
-            onSimulatePartner={simulateDemoPartner}
+            onOpenDeal={openExistingDeal}
             onPost={() => {
               setEditingListing(null)
               setListingDialogOpen(true)

@@ -103,7 +103,7 @@ export function ListingCard({
             onClick={() => onSelect?.(listing)}
           >
             <MessageIcon size={14} />
-            <span>{selected ? 'Chatting →' : 'Open Chat'}</span>
+            <span>Open chat</span>
           </button>
         ) : (
           <button
@@ -112,7 +112,7 @@ export function ListingCard({
             onClick={() => onSelect?.(listing)}
           >
             {match && <SparklesIcon size={13} />}
-            <span>Ask / Offer</span>
+            <span>View details</span>
             <ArrowRightIcon size={13} />
           </button>
         )}

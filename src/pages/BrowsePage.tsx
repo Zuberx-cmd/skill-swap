@@ -1,9 +1,8 @@
-import type { FormEvent, RefObject } from 'react'
-import type { ChatMessage, Listing, OfferTerms, SkillProfile, SwapRequest } from '../types'
+import type { Listing, OfferTerms, SkillProfile, SwapRequest } from '../types'
 import { isMutualMatch } from '../utils/format'
 import { PlusIcon, SearchIcon, SparklesIcon } from '../components/Icons'
 import { ListingCard } from '../components/ListingCard'
-import { SlideOverDealDrawer } from '../components/SlideOverDealDrawer'
+import { ListingPopup } from '../components/ListingPopup'
 
 export function BrowsePage({
   user,
@@ -12,11 +11,6 @@ export function BrowsePage({
   requests,
   selectedListing,
   selectedSwap,
-  messages,
-  chatDraft,
-  setChatDraft,
-  messageEndRef,
-  demoMode,
   locationOptions,
   query,
   setQuery,
@@ -34,12 +28,7 @@ export function BrowsePage({
   onSelectListing,
   onCloseDrawer,
   onCreateOffer,
-  onQuickAddTeachSkill,
-  onRespond,
-  onCounterSubmit,
-  onOpenCheckout,
-  onSendMessage,
-  onSimulatePartner,
+  onOpenDeal,
   onPost,
 }: {
   user: SkillProfile
@@ -48,11 +37,6 @@ export function BrowsePage({
   requests: SwapRequest[]
   selectedListing: Listing | null
   selectedSwap?: SwapRequest
-  messages: ChatMessage[]
-  chatDraft: string
-  setChatDraft: (value: string) => void
-  messageEndRef: RefObject<HTMLDivElement | null>
-  demoMode: boolean
   locationOptions: string[]
   query: string
   setQuery: (value: string) => void
@@ -70,12 +54,7 @@ export function BrowsePage({
   onSelectListing: (listing: Listing) => void
   onCloseDrawer: () => void
   onCreateOffer: (listing: Listing, terms: OfferTerms, message: string) => Promise<void>
-  onQuickAddTeachSkill: (skill: string) => Promise<void>
-  onRespond: (request: SwapRequest, action: 'accept' | 'reject') => Promise<void>
-  onCounterSubmit: (request: SwapRequest, terms: OfferTerms, message: string) => Promise<void>
-  onOpenCheckout: (request: SwapRequest) => void
-  onSendMessage: (event: FormEvent<HTMLFormElement>) => void
-  onSimulatePartner?: (request: SwapRequest, mode: 'reply' | 'accept' | 'counter') => void
+  onOpenDeal: (swap: SwapRequest) => void
   onPost: () => void
 }) {
   const hasFilters =
@@ -236,35 +215,15 @@ export function BrowsePage({
       </div>
 
       {selectedListing && (
-        <div
-          className="modal-scrim"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) onCloseDrawer()
-          }}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape') onCloseDrawer()
-          }}
-        >
-        <SlideOverDealDrawer
-          key={`${selectedListing._id}:${selectedSwap?._id || 'new'}:${selectedSwap?.status || ''}:${selectedSwap?.counterOffer?.createdAt || ''}`}
+        <ListingPopup
+          key={selectedListing._id}
           listing={selectedListing}
           user={user}
           activeSwap={selectedSwap}
-          messages={messages}
-          chatDraft={chatDraft}
-          setChatDraft={setChatDraft}
-          messageEndRef={messageEndRef}
-          demoMode={demoMode}
           onClose={onCloseDrawer}
           onCreateOffer={onCreateOffer}
-          onQuickAddTeachSkill={onQuickAddTeachSkill}
-          onRespond={onRespond}
-          onCounterSubmit={onCounterSubmit}
-          onOpenCheckout={onOpenCheckout}
-          onSendMessage={onSendMessage}
-          onSimulatePartner={onSimulatePartner}
+          onOpenDeal={onOpenDeal}
         />
-        </div>
       )}
     </div>
   )
