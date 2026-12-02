@@ -16,9 +16,9 @@
 
   --pri: #1b2a6b;
   --onp: #ffffff;
-  --acc: #f28c28;
-  --act: #a84f00;
-  --sa: #fde9d2;
+  --acc: #ff69b4;
+  --act: #b3125f;
+  --sa: #ffe3f0;
 
   --glass: var(--surf);
   --glass-strong: var(--surf);
@@ -34,9 +34,9 @@
   --emerald-soft: rgb(15 138 95 / 11%);
   --emerald-border: rgb(15 138 95 / 28%);
 
-  --amber: #a84f00;
-  --amber-soft: #fde9d2;
-  --amber-border: rgb(242 140 40 / 40%);
+  --amber: #b3125f;
+  --amber-soft: #ffe3f0;
+  --amber-border: rgb(255 105 180 / 40%);
 
   --danger: #c62828;
   --danger-soft: rgb(198 40 40 / 9%);
@@ -71,24 +71,24 @@
   --stroke: #243063;
   --stroke-strong: #34428a;
 
-  --pri: #f28c28;
-  --onp: #1a1000;
-  --act: #f5a04a;
-  --sa: #3a2a24;
+  --pri: #ff69b4;
+  --onp: #2a0016;
+  --act: #ff8dc7;
+  --sa: #3a1f31;
 
-  --blue: #f5a04a;
-  --blue-dark: #f28c28;
-  --blue-soft: rgb(245 160 74 / 12%);
-  --blue-border: rgb(245 160 74 / 32%);
+  --blue: #ff8dc7;
+  --blue-dark: #ff69b4;
+  --blue-soft: rgb(255 141 199 / 12%);
+  --blue-border: rgb(255 141 199 / 32%);
 
   --emerald: #4ade9b;
   --emerald-dark: #6ee7b7;
   --emerald-soft: rgb(74 222 155 / 12%);
   --emerald-border: rgb(74 222 155 / 30%);
 
-  --amber: #f5a04a;
-  --amber-soft: #3a2a24;
-  --amber-border: rgb(245 160 74 / 36%);
+  --amber: #ff8dc7;
+  --amber-soft: #3a1f31;
+  --amber-border: rgb(255 141 199 / 36%);
 
   --danger: #ff8a80;
   --danger-soft: rgb(255 138 128 / 12%);

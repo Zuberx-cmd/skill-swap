@@ -1,11 +1,11 @@
 const THEMES: Record<string, { bg: string; fg: string; accent: string }> = {
-  photo: { bg: '#FDE9D2', fg: '#A84F00', accent: '#F28C28' },
+  photo: { bg: '#ffe3f0', fg: '#b3125f', accent: '#ff69b4' },
   code: { bg: '#DDF0FB', fg: '#1B2A6B', accent: '#4F8FD6' },
   design: { bg: '#E7E4FB', fg: '#4338CA', accent: '#8B7CF0' },
   food: { bg: '#FBEBD0', fg: '#9A5B0B', accent: '#E3A13B' },
   lang: { bg: '#FBE1E6', fg: '#BE123C', accent: '#F0708C' },
   audio: { bg: '#E4EEE0', fg: '#2F6B3F', accent: '#5FAE72' },
-  other: { bg: '#E3EAF3', fg: '#1B2A6B', accent: '#F28C28' },
+  other: { bg: '#E3EAF3', fg: '#1B2A6B', accent: '#ff69b4' },
 }
 
 function coverKind(skill: string) {

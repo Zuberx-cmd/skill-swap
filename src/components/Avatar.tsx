@@ -2,7 +2,7 @@ import type { SkillProfile } from '../types'
 
 const SKIN = ['#F2B98F', '#B9784F', '#8D5A3B', '#E9B48C', '#D69A6E']
 const HAIR = ['#1B1F3B', '#2B1B12', '#4A2C1A', '#1B1F3B', '#6B3E21']
-const SHIRT = ['#F59E3F', '#1F3D8A', '#2F8F6B', '#C2410C', '#5B5BD6', '#0F766E']
+const SHIRT = ['#ff8fc4', '#1F3D8A', '#2F8F6B', '#be185d', '#5B5BD6', '#0F766E']
 
 function hash(text: string) {
   let h = 0
