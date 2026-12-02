@@ -413,3 +413,20 @@ h1, h2, h3 { letter-spacing: -0.02em; }
 .drawer-about-box { display: grid; gap: 14px; background: transparent; border: 0; padding: 0; }
 .drawer-about-box p { margin: 0; line-height: 1.55; }
 .drawer-start-form { padding: 18px; display: grid; gap: 16px; }
+
+/* ---------- denser explore + popup details ---------- */
+.main-container { max-width: none; padding: 24px 32px 0; }
+.glass-grid, .glass-grid-2, .glass-grid-3 { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.browse-main { gap: 14px; }
+.card-cover { height: 84px; }
+.glass-skill-card { gap: 10px; }
+.glass-card-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 0; }
+.filter-glass-bar { padding: 10px 12px; flex-wrap: nowrap; }
+.search-glass-input { flex: 1 1 260px; min-width: 180px; }
+.filter-glass-bar > * { flex: 0 0 auto; }
+.filter-glass-bar > .search-glass-input { flex: 1 1 260px; }
+@media (max-width: 1200px) { .filter-glass-bar { flex-wrap: wrap; } .filter-glass-bar > .search-glass-input { flex-basis: 100%; } }
+
+.modal-scrim { position: fixed; inset: 0; z-index: 70; display: grid; place-items: center; padding: 24px; background: color-mix(in srgb, #0c1230 62%, transparent); backdrop-filter: blur(4px); }
+.modal-scrim .slide-drawer { position: relative; top: auto; width: min(560px, 100%); max-height: calc(100vh - 48px); overflow-y: auto; border-radius: 22px; box-shadow: 0 30px 80px -24px rgb(0 0 0 / 55%); background: var(--surf); backdrop-filter: none; }
+.modal-scrim .drawer-close-btn { background: color-mix(in srgb, var(--onp) 18%, transparent); }

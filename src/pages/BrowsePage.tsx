@@ -93,7 +93,7 @@ export function BrowsePage({
   }
 
   return (
-    <div className={selectedListing ? 'browse-split browse-split-open' : 'browse-split'}>
+    <div className="browse-split">
       <div className="browse-main">
         <header className="explore-head">
           <div>
@@ -202,7 +202,7 @@ export function BrowsePage({
         </section>
 
         {listings.length > 0 ? (
-          <div className={selectedListing ? 'glass-grid glass-grid-2' : 'glass-grid glass-grid-3'}>
+          <div className="glass-grid glass-grid-3">
             {listings.map((listing) => (
               <ListingCard
                 key={listing._id}
@@ -236,6 +236,15 @@ export function BrowsePage({
       </div>
 
       {selectedListing && (
+        <div
+          className="modal-scrim"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) onCloseDrawer()
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') onCloseDrawer()
+          }}
+        >
         <SlideOverDealDrawer
           key={`${selectedListing._id}:${selectedSwap?._id || 'new'}:${selectedSwap?.status || ''}:${selectedSwap?.counterOffer?.createdAt || ''}`}
           listing={selectedListing}
@@ -255,6 +264,7 @@ export function BrowsePage({
           onSendMessage={onSendMessage}
           onSimulatePartner={onSimulatePartner}
         />
+        </div>
       )}
     </div>
   )
